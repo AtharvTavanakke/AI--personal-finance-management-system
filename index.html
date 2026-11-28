@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SmartSpend — AI-Powered Personal Finance</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+<!-- ================= AUTH ================= -->
+<section id="auth" class="auth">
+  <div class="auth-hero">
+    <div class="brand"><span class="logo">◆</span> SmartSpend</div>
+    <h1>Spend smarter.<br /><span class="grad">Save automatically.</span></h1>
+    <p>Track income and expenses, set weekly and monthly budgets, and get AI insights that show where your money goes and how to keep more of it.</p>
+    <ul class="feature-list">
+      <li>📊 Interactive dashboards</li>
+      <li>🧠 AI spending insights</li>
+      <li>🎯 Weekly &amp; monthly budgets</li>
+      <li>💡 Savings recommendations</li>
+    </ul>
+  </div>
+  <div class="auth-card card">
+    <div class="tabs">
+      <button class="tab active" data-auth="login">Log in</button>
+      <button class="tab" data-auth="signup">Sign up</button>
+    </div>
+    <form id="loginForm" class="auth-form">
+      <label>Email<input type="email" name="email" required autocomplete="email" /></label>
+      <label>Password<input type="password" name="password" required autocomplete="current-password" /></label>
+      <button class="btn primary full" type="submit">Log in</button>
+      <button class="btn ghost full" type="button" id="demoBtn">✨ Try the demo account</button>
+    </form>
+    <form id="signupForm" class="auth-form hidden">
+      <label>Full name<input type="text" name="name" required /></label>
+      <label>Email<input type="email" name="email" required autocomplete="email" /></label>
+      <label>Password (min 6 characters)<input type="password" name="password" required minlength="6" autocomplete="new-password" /></label>
+      <label>Currency
+        <select name="currency">
+          <option value="₹">₹ INR</option><option value="$">$ USD</option>
+          <option value="€">€ EUR</option><option value="£">£ GBP</option>
+        </select>
+      </label>
+      <button class="btn primary full" type="submit">Create account</button>
+    </form>
+    <p id="authError" class="error"></p>
+  </div>
+</section>
+
+<!-- ================= APP ================= -->
+<div id="app" class="app hidden">
+  <aside class="sidebar">
+    <div class="brand"><span class="logo">◆</span> <span class="brand-text">SmartSpend</span></div>
+    <nav>
+      <button class="nav-item active" data-view="dashboard"><span>🏠</span><em>Dashboard</em></button>
+      <button class="nav-item" data-view="transactions"><span>💳</span><em>Transactions</em></button>
+      <button class="nav-item" data-view="budgets"><span>🎯</span><em>Budgets</em></button>
+      <button class="nav-item" data-view="insights"><span>🧠</span><em>AI Insights</em></button>
+    </nav>
+    <div class="sidebar-foot">
+      <div class="user-chip"><span class="avatar" id="avatar">U</span><span class="brand-text" id="userName"></span></div>
+      <button class="btn ghost small" id="themeBtn">🌓 <em>Theme</em></button>
+      <button class="btn ghost small" id="logoutBtn">↩ <em>Log out</em></button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div>
+        <h2 id="viewTitle">Dashboard</h2>
+        <p class="muted" id="greeting"></p>
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn mobile-only" id="themeBtn2" title="Theme">🌓</button>
+        <button class="icon-btn" id="bellBtn" title="Budget alerts">🔔<span id="bellCount" class="badge hidden">0</span></button>
+        <button class="btn primary" id="addBtn">+ Add transaction</button>
+      </div>
+    </header>
+    <div id="alertPanel" class="alert-panel card hidden"></div>
+
+    <!-- Dashboard -->
+    <section class="view" id="view-dashboard">
+      <div class="row-between wrap-row">
+        <div class="period-switch">
+          <button class="chip active" data-period="month">This month</button>
+          <button class="chip" data-period="week">This week</button>
+          <button class="chip" data-period="all">All time</button>
+        </div>
+        <button class="btn ghost small" id="seedBtn">Load demo data</button>
+      </div>
+      <div class="kpis">
+        <div class="card kpi"><p>💰 Income</p><h3 id="kIncome">0</h3><small id="kIncomeSub"></small></div>
+        <div class="card kpi"><p>💸 Expenses</p><h3 id="kExpense">0</h3><small id="kExpenseSub"></small></div>
+        <div class="card kpi"><p>🏦 Net savings</p><h3 id="kNet">0</h3><small id="kNetSub"></small></div>
+        <div class="card kpi"><p>📈 Savings rate</p><h3 id="kRate">0%</h3><div class="meter"><div id="kRateBar"></div></div></div>
+      </div>
+      <div class="grid-2">
+        <div class="card"><h4>Income vs expenses · last 6 months</h4><div class="chart-box"><canvas id="trendChart"></canvas></div></div>
+        <div class="card"><h4>Spending by category <small class="muted">· click a slice to see its transactions</small></h4><div class="chart-box"><canvas id="catChart"></canvas></div></div>
+      </div>
+      <div class="grid-2">
+        <div class="card"><h4>Daily spending · last 30 days</h4><div class="chart-box"><canvas id="dailyChart"></canvas></div></div>
+        <div class="card">
+          <div class="row-between"><h4>🧠 AI quick take</h4><button class="link" data-goto="insights">See all →</button></div>
+          <div id="quickInsights" class="insight-list"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="row-between"><h4>Recent transactions</h4><button class="link" data-goto="transactions">View all →</button></div>
+        <div id="recentList" class="tx-list"></div>
+      </div>
+    </section>
+
+    <!-- Transactions -->
+    <section class="view hidden" id="view-transactions">
+      <div class="card filters">
+        <input id="fSearch" type="search" placeholder="🔍 Search description…" />
+        <select id="fType"><option value="">All types</option><option value="expense">Expenses</option><option value="income">Income</option></select>
+        <select id="fCat"><option value="">All categories</option></select>
+        <input id="fMonth" type="month" title="Filter by month" />
+        <button class="btn ghost small" id="fReset">Reset</button>
+        <button class="btn ghost small" id="exportBtn">⬇ CSV</button>
+      </div>
+      <div class="card">
+        <div class="row-between"><h4 id="txCount">Transactions</h4><span class="muted" id="txTotals"></span></div>
+        <div id="txList" class="tx-list"></div>
+      </div>
+    </section>
+
+    <!-- Budgets -->
+    <section class="view hidden" id="view-budgets">
+      <div class="grid-2">
+        <div class="card">
+          <div class="row-between"><h4>📅 Weekly budgets</h4><button class="btn small primary" data-addbudget="week">+ Add</button></div>
+          <p class="muted small-text" id="weekRange"></p>
+          <div id="weeklyBudgets" class="budget-list"></div>
+        </div>
+        <div class="card">
+          <div class="row-between"><h4>🗓️ Monthly budgets</h4><button class="btn small primary" data-addbudget="month">+ Add</button></div>
+          <p class="muted small-text" id="monthRange"></p>
+          <div id="monthlyBudgets" class="budget-list"></div>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <h4>💡 Savings recommendations</h4>
+          <div id="savingsRecs" class="insight-list"></div>
+        </div>
+        <div class="card">
+          <h4>🏆 Savings goal</h4>
+          <form id="goalForm" class="goal-form">
+            <input name="name" placeholder="Goal, e.g. Emergency fund" required />
+            <input name="target" type="number" min="1" step="any" placeholder="Target" required />
+            <button class="btn primary small">Save</button>
+          </form>
+          <div id="goalView"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Insights -->
+    <section class="view hidden" id="view-insights">
+      <div class="card ai-hero">
+        <div>
+          <h3>🧠 SmartSpend AI analysis</h3>
+          <p class="muted">Analyses your spending patterns, trends, unusual expenses and budget health. Runs privately in your browser.</p>
+          <p id="scoreLabel" class="score-label"></p>
+        </div>
+        <div class="score-ring">
+          <svg viewBox="0 0 36 36"><path class="ring-bg" d="M18 2a16 16 0 1 1 0 32a16 16 0 1 1 0-32" /><path id="scoreArc" class="ring" stroke-dasharray="0,100" d="M18 2a16 16 0 1 1 0 32a16 16 0 1 1 0-32" /></svg>
+          <div><strong id="scoreVal">0</strong><small>Health score</small></div>
+        </div>
+      </div>
+      <div class="card">
+        <h4>💬 Ask SmartSpend</h4>
+        <form class="ask-row" id="askForm">
+          <input id="askInput" placeholder="e.g. How much did I spend on food this month?" />
+          <button class="btn primary">Ask</button>
+        </form>
+        <div class="chips-row">
+          <button class="chip" data-q="Where can I save money?">Where can I save money?</button>
+          <button class="chip" data-q="How much did I spend on food this month?">Food this month?</button>
+          <button class="chip" data-q="What is my biggest expense this month?">Biggest expense?</button>
+          <button class="chip" data-q="Am I within budget?">Within budget?</button>
+          <button class="chip" data-q="How much did I spend this week?">Spent this week?</button>
+        </div>
+        <div id="askAnswer" class="ask-answer hidden"></div>
+      </div>
+      <div id="allInsights" class="insight-grid"></div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-item active" data-view="dashboard"><span>🏠</span><em>Home</em></button>
+    <button class="nav-item" data-view="transactions"><span>💳</span><em>Activity</em></button>
+    <button class="fab" id="fabBtn" title="Add transaction">+</button>
+    <button class="nav-item" data-view="budgets"><span>🎯</span><em>Budgets</em></button>
+    <button class="nav-item" data-view="insights"><span>🧠</span><em>AI</em></button>
+  </nav>
+</div>
+
+<!-- ================= MODALS ================= -->
+<div class="modal hidden" id="txModal">
+  <form class="card modal-card" id="txForm">
+    <h3 id="txModalTitle">Add transaction</h3>
+    <div class="seg">
+      <label><input type="radio" name="type" value="expense" checked /><span>Expense</span></label>
+      <label><input type="radio" name="type" value="income" /><span>Income</span></label>
+    </div>
+    <label>Amount<input name="amount" type="number" min="0.01" step="any" required /></label>
+    <label>Description<input name="desc" required placeholder="e.g. Swiggy order, Uber, Salary" /></label>
+    <p class="ai-hint" id="aiCatHint"></p>
+    <label>Category<select name="category" id="txCategory"></select></label>
+    <label>Date<input name="date" type="date" required /></label>
+    <div class="modal-actions">
+      <button type="button" class="btn ghost" data-close>Cancel</button>
+      <button class="btn primary">Save</button>
+    </div>
+  </form>
+</div>
+
+<div class="modal hidden" id="budgetModal">
+  <form class="card modal-card" id="budgetForm">
+    <h3 id="budgetModalTitle">Add budget</h3>
+    <input type="hidden" name="period" />
+    <label>Category<select name="category" id="budgetCategory"></select></label>
+    <label>Limit<input name="limit" type="number" min="1" step="any" required /></label>
+    <label>Alert me at <b id="thrVal">80</b>% of the limit<input name="threshold" type="range" min="50" max="100" step="5" value="80" /></label>
+    <div class="modal-actions">
+      <button type="button" class="btn ghost" data-close>Cancel</button>
+      <button class="btn primary">Save budget</button>
+    </div>
+  </form>
+</div>
+
+<div id="toasts" class="toasts"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
